@@ -1,0 +1,1010 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Imperial Telecom Network — Phase 1: Minimum Spanning Tree</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0b0a12;
+            --bg-rise: #120f1d;
+            --panel: #161229;
+            --panel-edge: #2a2347;
+            --hair: #241f3a;
+            --violet: #a78bfa;
+            --violet-soft: #8b7cd8;
+            --violet-dim: #5b4f8a;
+            --signal: #e8b4ff;
+            --ink: #e9e6f4;
+            --ink-dim: #9690b3;
+            --ink-faint: #5f5a7d;
+            --reject: #4a3f5c;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            margin: 0;
+            background:
+                radial-gradient(900px 500px at 80% -8%, rgba(167, 139, 250, 0.10), transparent 60%),
+                radial-gradient(700px 400px at 8% 8%, rgba(232, 180, 255, 0.06), transparent 55%),
+                var(--bg);
+            color: var(--ink);
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                animation-duration: 0.001ms !important;
+                transition-duration: 0.001ms !important;
+            }
+        }
+
+        /* ============== Top bar ============== */
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 22px 44px;
+            border-bottom: 1px solid var(--hair);
+        }
+
+        .brand {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+            letter-spacing: 0.08em;
+            color: var(--ink-dim);
+        }
+
+        .brand b {
+            color: var(--violet);
+            font-weight: 600;
+        }
+
+        .phase-pill {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11.5px;
+            letter-spacing: 0.06em;
+            color: var(--violet);
+            border: 1px solid var(--violet-dim);
+            padding: 5px 13px;
+            border-radius: 100px;
+            background: rgba(167, 139, 250, 0.07);
+        }
+
+        /* ============== Hero ============== */
+        .hero {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 64px 44px 20px;
+        }
+
+        .hero-eyebrow {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12.5px;
+            letter-spacing: 0.14em;
+            color: var(--ink-faint);
+            text-transform: uppercase;
+            margin-bottom: 18px;
+        }
+
+        .hero-eyebrow::before {
+            content: '';
+            display: inline-block;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--violet);
+            margin-right: 10px;
+            box-shadow: 0 0 10px 2px rgba(167, 139, 250, 0.7);
+        }
+
+        h1 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: clamp(32px, 4.4vw, 54px);
+            font-weight: 700;
+            line-height: 1.18;
+            margin: 0 0 18px;
+            color: var(--ink);
+            max-width: 780px;
+        }
+
+        h1 em {
+            font-style: normal;
+            color: var(--violet);
+        }
+
+        .hero-sub {
+            color: var(--ink-dim);
+            font-size: 16px;
+            line-height: 1.8;
+            max-width: 620px;
+            margin: 0 0 8px;
+        }
+
+        /* ============== Layout grid ============== */
+        .stage {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 36px 44px 90px;
+            display: grid;
+            grid-template-columns: 1.55fr 1fr;
+            gap: 28px;
+            align-items: start;
+        }
+
+        @media (max-width: 940px) {
+            .stage {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .panel {
+            background: linear-gradient(180deg, var(--panel), var(--bg-rise));
+            border: 1px solid var(--panel-edge);
+            border-radius: 18px;
+            padding: 26px;
+        }
+
+        .panel-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 20px;
+        }
+
+        .panel-title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--ink);
+        }
+
+        .panel-meta {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11.5px;
+            color: var(--ink-faint);
+        }
+
+        /* ============== Graph ============== */
+        #graphSvg {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        .city-halo {
+            fill: none;
+            stroke: var(--violet);
+            stroke-width: 1;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        .city-halo.lit {
+            opacity: 0.35;
+        }
+
+        .city-circle {
+            fill: var(--bg-rise);
+            stroke: var(--ink-faint);
+            stroke-width: 1.6;
+            transition: stroke 0.4s ease, fill 0.4s ease;
+        }
+
+        .city-circle.lit {
+            stroke: var(--violet);
+            fill: #1d1733;
+        }
+
+        .city-label {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12.5px;
+            font-weight: 600;
+            fill: var(--ink-dim);
+            text-anchor: middle;
+            dominant-baseline: central;
+            pointer-events: none;
+            transition: fill 0.4s ease;
+        }
+
+        .city-label.lit {
+            fill: var(--ink);
+        }
+
+        .edge-line {
+            stroke: var(--reject);
+            stroke-width: 1.4;
+            fill: none;
+            transition: stroke 0.5s ease, stroke-width 0.5s ease, opacity 0.6s ease;
+        }
+
+        .edge-line.in-mst {
+            stroke: var(--violet);
+            stroke-width: 2.6;
+        }
+
+        .edge-line.considering {
+            stroke: var(--signal);
+            stroke-width: 2.6;
+            stroke-dasharray: 5 5;
+            animation: march 0.5s linear infinite;
+        }
+
+        .edge-line.rejected {
+            opacity: 0.28;
+        }
+
+        @keyframes march {
+            to {
+                stroke-dashoffset: -10;
+            }
+        }
+
+        .edge-glow {
+            fill: none;
+            stroke: var(--signal);
+            stroke-width: 7;
+            opacity: 0;
+            filter: blur(3px);
+            pointer-events: none;
+        }
+
+        .edge-glow.pulse {
+            opacity: 0.55;
+            animation: fade-glow 0.7s ease-out forwards;
+        }
+
+        @keyframes fade-glow {
+            0% {
+                opacity: 0.7;
+            }
+
+            100% {
+                opacity: 0;
+            }
+        }
+
+        .edge-weight {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            fill: var(--ink-faint);
+            text-anchor: middle;
+            paint-order: stroke;
+            stroke: var(--bg-rise);
+            stroke-width: 6px;
+            transition: fill 0.4s ease;
+        }
+
+        .edge-weight.active {
+            fill: var(--signal);
+            font-weight: 700;
+        }
+
+        .edge-weight.done {
+            fill: var(--violet-soft);
+        }
+
+        /* ============== Legend ============== */
+        .legend {
+            display: flex;
+            gap: 22px;
+            flex-wrap: wrap;
+            margin-top: 22px;
+            padding-top: 18px;
+            border-top: 1px solid var(--hair);
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12.5px;
+            color: var(--ink-dim);
+        }
+
+        .legend-swatch {
+            width: 16px;
+            height: 2.5px;
+            border-radius: 2px;
+        }
+
+        /* ============== Console / stats ============== */
+        .stat-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 22px;
+        }
+
+        .stat-box {
+            background: var(--bg-rise);
+            border: 1px solid var(--hair);
+            border-radius: 12px;
+            padding: 14px 16px;
+        }
+
+        .stat-box-label {
+            font-size: 11.5px;
+            color: var(--ink-faint);
+            margin-bottom: 6px;
+        }
+
+        .stat-box-value {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--violet);
+        }
+
+        .stat-box-value.small {
+            font-size: 18px;
+        }
+
+        .stat-box-value .of {
+            color: var(--ink-faint);
+            font-size: 14px;
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+
+        button {
+            flex: 1;
+            font-family: 'Inter', sans-serif;
+            font-size: 13.5px;
+            font-weight: 600;
+            border: 1px solid var(--panel-edge);
+            background: var(--bg-rise);
+            color: var(--ink);
+            padding: 11px 14px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.18s ease;
+        }
+
+        button:hover:not(:disabled) {
+            border-color: var(--violet);
+            color: var(--violet);
+        }
+
+        button:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        button.primary {
+            background: linear-gradient(135deg, var(--violet), #7c5cd6);
+            border: none;
+            color: #150e2a;
+        }
+
+        button.primary:hover:not(:disabled) {
+            filter: brightness(1.12);
+            color: #150e2a;
+        }
+
+        button:focus-visible {
+            outline: 2px solid var(--signal);
+            outline-offset: 2px;
+        }
+
+        #logBox {
+            background: var(--bg);
+            border: 1px solid var(--hair);
+            border-radius: 12px;
+            padding: 16px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            line-height: 2;
+            color: var(--ink-faint);
+            height: 230px;
+            overflow-y: auto;
+            text-align: left;
+        }
+
+        #logBox::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        #logBox::-webkit-scrollbar-thumb {
+            background: var(--panel-edge);
+            border-radius: 6px;
+        }
+
+        #logBox .l-accept {
+            color: var(--violet);
+        }
+
+        #logBox .l-reject {
+            color: var(--ink-faint);
+        }
+
+        #logBox .l-done {
+            color: var(--signal);
+        }
+
+
+
+        /* ============== Input ============== */
+        .input-area {
+            margin-bottom: 20px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--hair);
+        }
+
+        .input-label {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--ink);
+        }
+
+        .input-format {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 10.5px;
+            font-weight: 400;
+            color: var(--ink-faint);
+        }
+
+        #inputBox {
+            width: 100%;
+            min-height: 150px;
+            resize: vertical;
+            background: var(--bg);
+            border: 1px solid var(--hair);
+            border-radius: 12px;
+            padding: 14px;
+            color: var(--ink);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            line-height: 1.7;
+            outline: none;
+        }
+
+        #inputBox:focus {
+            border-color: var(--violet-dim);
+            box-shadow: 0 0 0 2px rgba(167, 139, 250, 0.10);
+        }
+
+        .input-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .input-hint,
+        .input-error {
+            margin-top: 10px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            line-height: 1.6;
+        }
+
+        .input-hint {
+            color: var(--ink-faint);
+        }
+
+        .input-error {
+            color: var(--signal);
+            display: none;
+        }
+
+        /* ============== Footer ============== */
+        footer {
+            text-align: center;
+            padding: 30px 0 50px;
+            color: var(--ink-faint);
+            font-size: 12px;
+            font-family: 'JetBrains Mono', monospace;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="topbar">
+        <div class="brand">IMPERIAL <b>TELECOM</b> NETWORK</div>
+        <div class="phase-pill">PHASE 01 / 04 — MST</div>
+    </div>
+
+    <div class="hero">
+        <div class="hero-eyebrow">Imperial Department of Communications</div>
+        <h1>Rebuilding the network at <em>minimum</em> possible cost</h1>
+        <p class="hero-sub">
+            After the magnetic storm, the map of proposed cables between cities is in your hands.
+            Kruskal's algorithm grows the cheapest spanning tree step by step —
+            an edge is accepted only if its two endpoints aren't already connected.
+        </p>
+    </div>
+
+    <div class="stage">
+
+        <div class="panel">
+            <div class="panel-head">
+                <div class="panel-title">Network Map</div>
+                <div class="panel-meta" id="graphMeta">— / — edges</div>
+            </div>
+
+            <svg id="graphSvg" viewBox="0 0 640 460" xmlns="http://www.w3.org/2000/svg"></svg>
+
+            <div class="legend">
+                <div class="legend-item"><span class="legend-swatch" style="background:var(--reject)"></span>proposed
+                    cable</div>
+                <div class="legend-item"><span class="legend-swatch" style="background:var(--signal)"></span>under
+                    review</div>
+                <div class="legend-item"><span class="legend-swatch" style="background:var(--violet)"></span>in final
+                    network</div>
+            </div>
+        </div>
+
+        <div class="panel">
+            <div class="panel-head">
+                <div class="panel-title">Kruskal Console</div>
+                <div class="panel-meta">DSU + sort</div>
+            </div>
+
+
+            <div class="input-area">
+                <div class="input-label">
+                    <span>Phase 1 Input</span>
+                    <span class="input-format">n e · then e lines: u v w</span>
+                </div>
+                <textarea id="inputBox" spellcheck="false">8 15
+1 2 4
+1 4 2
+2 3 6
+2 5 3
+3 6 5
+4 5 7
+4 7 4
+5 6 2
+5 7 5
+5 8 6
+6 8 3
+7 8 2
+2 4 8
+3 5 9
+6 7 10</textarea>
+                <div class="input-actions">
+                    <button class="primary" id="btnLoad">Load Input</button>
+                </div>
+                <div class="input-hint">Paste the same input format used by the C++ Phase 1 program.</div>
+                <div class="input-error" id="inputError"></div>
+            </div>
+
+            <div class="stat-grid">
+                <div class="stat-box">
+                    <div class="stat-box-label">Edges checked</div>
+                    <div class="stat-box-value" id="statChecked">0</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-box-label">Edges chosen</div>
+                    <div class="stat-box-value" id="statChosen">0 <span class="of">/ 7</span></div>
+                </div>
+                <div class="stat-box" style="grid-column:span 2;">
+                    <div class="stat-box-label">Current total cost</div>
+                    <div class="stat-box-value small" id="statCost">0</div>
+                </div>
+            </div>
+
+            <div class="controls">
+                <button class="primary" id="btnStep">Next Step</button>
+                <button id="btnPlay">Auto Play</button>
+                <button id="btnReset">Reset</button>
+            </div>
+
+            <div id="logBox"></div>
+        </div>
+
+    </div>
+
+    <footer>FERDOWSI UNIVERSITY OF MASHHAD · ALGORITHM DESIGN · SPRING 1405</footer>
+
+    <script>
+        let n = 0;
+        let cities = [];
+        let rawEdges = [];
+        let sortedEdges = [];
+
+        // Union-Find used to mirror the C++ DSU during the animated trace.
+        class DSU {
+            constructor(n) {
+                this.parent = Array.from({ length: n + 1 }, (_, i) => i);
+                this.rank = new Array(n + 1).fill(0);
+            }
+            find(x) {
+                if (this.parent[x] !== x) this.parent[x] = this.find(this.parent[x]);
+                return this.parent[x];
+            }
+            union(x, y) {
+                let rx = this.find(x), ry = this.find(y);
+                if (rx === ry) return false;
+                if (this.rank[rx] < this.rank[ry]) [rx, ry] = [ry, rx];
+                this.parent[ry] = rx;
+                if (this.rank[rx] === this.rank[ry]) this.rank[rx]++;
+                return true;
+            }
+        }
+
+        let dsu, step, chosenCount, totalCost, finished, isAnimating;
+        let runToken = 0;
+        let playing = false;
+        let playInterval = null;
+
+        const edgeId = (edge) => 'edge-' + edge.idx;
+        const mstGoal = () => Math.max(0, n - 1);
+
+        function showError(msg) {
+            const err = document.getElementById('inputError');
+            err.textContent = msg;
+            err.style.display = msg ? 'block' : 'none';
+        }
+
+        function generateCities(count) {
+            const result = [];
+            if (count === 1) {
+                return [{ id: 1, x: 320, y: 230 }];
+            }
+
+            const cx = 320, cy = 230;
+            const r = Math.min(185, Math.max(95, 54 + count * 7));
+            for (let i = 1; i <= count; ++i) {
+                const angle = 2 * Math.PI * (i - 1) / count - Math.PI / 2;
+                result.push({
+                    id: i,
+                    x: cx + r * Math.cos(angle),
+                    y: cy + r * Math.sin(angle)
+                });
+            }
+            return result;
+        }
+
+        function addParallelOffsets(edges) {
+            const groups = new Map();
+            edges.forEach(edge => {
+                const a = Math.min(edge.u, edge.v);
+                const b = Math.max(edge.u, edge.v);
+                const key = a + '-' + b;
+                if (!groups.has(key)) groups.set(key, []);
+                groups.get(key).push(edge);
+            });
+
+            groups.forEach(group => {
+                const total = group.length;
+                group.forEach((edge, i) => {
+                    edge.offset = total === 1 ? 0 : (i - (total - 1) / 2) * 18;
+                });
+            });
+        }
+
+        function parseInputText(text) {
+            const tokens = text.trim().split(/\s+/).filter(Boolean);
+            if (tokens.length === 0) throw new Error('Input is empty.');
+            if (tokens.length < 2) throw new Error('First line must contain n and e.');
+
+            const values = tokens.map(Number);
+            if (values.some(x => !Number.isFinite(x))) {
+                throw new Error('Input must contain only numbers.');
+            }
+
+            const cityCount = values[0];
+            const edgeCount = values[1];
+            if (!Number.isInteger(cityCount) || !Number.isInteger(edgeCount)) {
+                throw new Error('n and e must be integers.');
+            }
+            if (cityCount < 1 || edgeCount < 0) {
+                throw new Error('n must be at least 1 and e cannot be negative.');
+            }
+
+            const expected = 2 + 3 * edgeCount;
+            if (values.length !== expected) {
+                throw new Error(`Expected ${expected} numbers, but found ${values.length}. Check n, e, and edge lines.`);
+            }
+
+            const edges = [];
+            let at = 2;
+            for (let i = 0; i < edgeCount; ++i) {
+                const u = values[at++];
+                const v = values[at++];
+                const w = values[at++];
+
+                if (!Number.isInteger(u) || !Number.isInteger(v)) {
+                    throw new Error(`Invalid city id in edge ${i + 1}.`);
+                }
+                if (u < 1 || u > cityCount || v < 1 || v > cityCount) {
+                    throw new Error(`Edge ${i + 1} has a city id outside [1, ${cityCount}].`);
+                }
+                if (u === v) {
+                    throw new Error(`Edge ${i + 1} is a self-loop. Use two different cities.`);
+                }
+
+                edges.push({ u, v, w, idx: i, offset: 0 });
+            }
+
+            addParallelOffsets(edges);
+            return { cityCount, edges };
+        }
+
+        function loadInput() {
+            try {
+                const parsed = parseInputText(document.getElementById('inputBox').value);
+                showError('');
+                n = parsed.cityCount;
+                rawEdges = parsed.edges;
+                cities = generateCities(n);
+                sortedEdges = rawEdges
+                    .map(edge => ({ ...edge }))
+                    .sort((a, b) => a.w === b.w ? a.idx - b.idx : a.w - b.w);
+                resetState();
+            } catch (err) {
+                showError(err.message);
+            }
+        }
+
+        function updateChosenStat() {
+            document.getElementById('statChosen').innerHTML =
+                chosenCount + ' <span class="of">/ ' + mstGoal() + '</span>';
+        }
+
+        function stopAuto() {
+            playing = false;
+            clearInterval(playInterval);
+            playInterval = null;
+            document.getElementById('btnPlay').textContent = 'Auto Play';
+        }
+
+        function resetState() {
+            stopAuto();
+            runToken++;
+            dsu = new DSU(n);
+            step = 0;
+            chosenCount = 0;
+            totalCost = 0;
+            finished = false;
+            isAnimating = false;
+
+            document.getElementById('logBox').innerHTML = '';
+            document.getElementById('statChecked').textContent = '0';
+            updateChosenStat();
+            document.getElementById('statCost').textContent = '0';
+            document.getElementById('graphMeta').textContent = n + ' cities / ' + rawEdges.length + ' proposed cables';
+            drawGraph();
+
+            if (mstGoal() === 0) {
+                log('Only one city exists. MST cost is 0.', 'l-done');
+                finished = true;
+                document.getElementById('btnStep').disabled = true;
+                document.getElementById('btnPlay').disabled = true;
+                return;
+            }
+
+            log('Edges sorted by weight. Ready to start.', '');
+            document.getElementById('btnStep').disabled = sortedEdges.length === 0;
+            document.getElementById('btnPlay').disabled = sortedEdges.length === 0;
+
+            if (sortedEdges.length === 0) {
+                log('No proposed cables. No spanning tree exists.', 'l-reject');
+                finished = true;
+            }
+        }
+
+        function log(msg, cls) {
+            const box = document.getElementById('logBox');
+            const line = document.createElement('div');
+            if (cls) line.className = cls;
+            line.textContent = msg;
+            box.appendChild(line);
+            box.scrollTop = box.scrollHeight;
+        }
+
+        function edgeGeometry(edge, cityById) {
+            const cu = cityById.get(edge.u);
+            const cv = cityById.get(edge.v);
+            const dx = cv.x - cu.x;
+            const dy = cv.y - cu.y;
+            const len = Math.hypot(dx, dy) || 1;
+            const nx = -dy / len;
+            const ny = dx / len;
+            const mx = (cu.x + cv.x) / 2;
+            const my = (cu.y + cv.y) / 2;
+            const cx = mx + nx * edge.offset;
+            const cy = my + ny * edge.offset;
+
+            return {
+                path: edge.offset === 0
+                    ? `M ${cu.x} ${cu.y} L ${cv.x} ${cv.y}`
+                    : `M ${cu.x} ${cu.y} Q ${cx} ${cy} ${cv.x} ${cv.y}`,
+                labelX: cx,
+                labelY: cy - 7
+            };
+        }
+
+        function drawGraph() {
+            const svg = document.getElementById('graphSvg');
+            svg.innerHTML = '';
+            const cityById = new Map(cities.map(c => [c.id, c]));
+
+            rawEdges.forEach((edge) => {
+                const id = edgeId(edge);
+                const geo = edgeGeometry(edge, cityById);
+
+                const glow = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                glow.setAttribute('d', geo.path);
+                glow.setAttribute('class', 'edge-glow');
+                glow.setAttribute('id', id + '-glow');
+                svg.appendChild(glow);
+
+                const line = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                line.setAttribute('d', geo.path);
+                line.setAttribute('class', 'edge-line');
+                line.setAttribute('id', id);
+                svg.appendChild(line);
+
+                const wt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                wt.setAttribute('x', geo.labelX);
+                wt.setAttribute('y', geo.labelY);
+                wt.setAttribute('class', 'edge-weight');
+                wt.setAttribute('id', id + '-w');
+                wt.textContent = edge.w;
+                svg.appendChild(wt);
+            });
+
+            cities.forEach(c => {
+                const halo = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                halo.setAttribute('cx', c.x); halo.setAttribute('cy', c.y);
+                halo.setAttribute('r', 17);
+                halo.setAttribute('class', 'city-halo');
+                halo.setAttribute('id', 'halo-' + c.id);
+                svg.appendChild(halo);
+
+                const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                circle.setAttribute('cx', c.x); circle.setAttribute('cy', c.y);
+                circle.setAttribute('r', 20);
+                circle.setAttribute('class', 'city-circle');
+                circle.setAttribute('id', 'city-' + c.id);
+                svg.appendChild(circle);
+
+                const label = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                label.setAttribute('x', c.x); label.setAttribute('y', c.y);
+                label.setAttribute('class', 'city-label');
+                label.setAttribute('id', 'label-' + c.id);
+                label.textContent = c.id;
+                svg.appendChild(label);
+            });
+        }
+
+        function litCity(id) {
+            document.getElementById('city-' + id).classList.add('lit');
+            document.getElementById('halo-' + id).classList.add('lit');
+            document.getElementById('label-' + id).classList.add('lit');
+        }
+
+        function clearConsidering() {
+            document.querySelectorAll('.edge-line.considering').forEach(el => el.classList.remove('considering'));
+        }
+
+        function finishIfDone() {
+            if (finished) return;
+
+            if (chosenCount === mstGoal()) {
+                log('Network complete. Final cost: ' + totalCost, 'l-done');
+                finished = true;
+                document.getElementById('btnStep').disabled = true;
+                document.getElementById('btnPlay').disabled = true;
+                stopAuto();
+                return;
+            }
+
+            if (step >= sortedEdges.length) {
+                log('Graph is disconnected. No spanning tree exists.', 'l-reject');
+                finished = true;
+                document.getElementById('btnStep').disabled = true;
+                document.getElementById('btnPlay').disabled = true;
+                stopAuto();
+            }
+        }
+
+        function doStep() {
+            if (isAnimating || finished) return;
+            if (step >= sortedEdges.length || chosenCount === mstGoal()) {
+                finishIfDone();
+                return;
+            }
+
+            isAnimating = true;
+            document.getElementById('btnStep').disabled = true;
+            clearConsidering();
+
+            const token = runToken;
+            const e = sortedEdges[step];
+            const id = edgeId(e);
+            const lineEl = document.getElementById(id);
+            const wEl = document.getElementById(id + '-w');
+
+            lineEl.classList.add('considering');
+            wEl.classList.add('active');
+
+            document.getElementById('statChecked').textContent = step + 1;
+            log(`(${e.u} \u2194 ${e.v})  w=${e.w}`);
+            step++;
+
+            setTimeout(() => {
+                if (token !== runToken) return;
+                const accepted = dsu.union(e.u, e.v);
+                lineEl.classList.remove('considering');
+                wEl.classList.remove('active');
+
+                if (accepted) {
+                    lineEl.classList.add('in-mst');
+                    wEl.classList.add('done');
+                    litCity(e.u);
+                    litCity(e.v);
+
+                    const glow = document.getElementById(id + '-glow');
+                    glow.classList.remove('pulse');
+                    void glow.offsetWidth; // restart animation
+                    glow.classList.add('pulse');
+
+                    chosenCount++;
+                    totalCost += e.w;
+                    updateChosenStat();
+                    document.getElementById('statCost').textContent = totalCost;
+                    log('  accepted', 'l-accept');
+                } else {
+                    lineEl.classList.add('rejected');
+                    log('  rejected — would close a cycle', 'l-reject');
+                }
+
+                isAnimating = false;
+                if (!finished) document.getElementById('btnStep').disabled = false;
+                finishIfDone();
+            }, 480);
+        }
+
+        document.getElementById('btnLoad').addEventListener('click', loadInput);
+
+        document.getElementById('btnStep').addEventListener('click', doStep);
+
+        document.getElementById('btnReset').addEventListener('click', () => {
+            resetState();
+        });
+
+        document.getElementById('btnPlay').addEventListener('click', (ev) => {
+            if (finished) return;
+            playing = !playing;
+            if (playing) {
+                ev.target.textContent = 'Pause';
+                playInterval = setInterval(() => {
+                    if (!isAnimating) doStep();
+                }, 950);
+            } else {
+                stopAuto();
+            }
+        });
+
+        loadInput();
+    </script>
+</body>
+
+</html>

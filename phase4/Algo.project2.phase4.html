@@ -1,0 +1,1265 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Imperial Telecom Network — Phase 4: Budget-Constrained Reconstruction</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0b0a12;
+            --bg-rise: #120f1d;
+            --panel: #161229;
+            --panel-edge: #2a2347;
+            --hair: #241f3a;
+            --violet: #a78bfa;
+            --violet-soft: #8b7cd8;
+            --violet-dim: #5b4f8a;
+            --signal: #e8b4ff;
+            --ink: #e9e6f4;
+            --ink-dim: #9690b3;
+            --ink-faint: #5f5a7d;
+            --reject: #4a3f5c;
+            --ok: #86efac;
+            --bad: #fb7185;
+            --warn: #fbbf24;
+            --safe: #34d399;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            margin: 0;
+            background:
+                radial-gradient(900px 500px at 80% -8%, rgba(167, 139, 250, 0.10), transparent 60%),
+                radial-gradient(700px 400px at 8% 8%, rgba(232, 180, 255, 0.06), transparent 55%),
+                var(--bg);
+            color: var(--ink);
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                animation-duration: 0.001ms !important;
+                transition-duration: 0.001ms !important;
+            }
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 22px 44px;
+            border-bottom: 1px solid var(--hair);
+        }
+
+        .brand {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+            letter-spacing: 0.08em;
+            color: var(--ink-dim);
+        }
+
+        .brand b {
+            color: var(--violet);
+            font-weight: 600;
+        }
+
+        .phase-pill {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11.5px;
+            letter-spacing: 0.06em;
+            color: var(--violet);
+            border: 1px solid var(--violet-dim);
+            padding: 5px 13px;
+            border-radius: 100px;
+            background: rgba(167, 139, 250, 0.07);
+        }
+
+        .hero {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 64px 44px 20px;
+        }
+
+        .hero-eyebrow {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12.5px;
+            letter-spacing: 0.14em;
+            color: var(--ink-faint);
+            text-transform: uppercase;
+            margin-bottom: 18px;
+        }
+
+        .hero-eyebrow::before {
+            content: '';
+            display: inline-block;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--violet);
+            margin-right: 10px;
+            box-shadow: 0 0 10px 2px rgba(167, 139, 250, 0.7);
+        }
+
+        h1 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: clamp(32px, 4.4vw, 54px);
+            font-weight: 700;
+            line-height: 1.18;
+            margin: 0 0 18px;
+            color: var(--ink);
+            max-width: 900px;
+        }
+
+        h1 em {
+            font-style: normal;
+            color: var(--violet);
+        }
+
+        .hero-sub {
+            color: var(--ink-dim);
+            font-size: 16px;
+            line-height: 1.8;
+            max-width: 760px;
+            margin: 0 0 8px;
+        }
+
+        .stage {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 36px 44px 90px;
+            display: grid;
+            grid-template-columns: 1.45fr 1fr;
+            gap: 28px;
+            align-items: start;
+        }
+
+        @media (max-width: 980px) {
+            .stage {
+                grid-template-columns: 1fr;
+            }
+
+            .topbar {
+                padding: 18px 24px;
+            }
+
+            .hero,
+            .stage {
+                padding-left: 24px;
+                padding-right: 24px;
+            }
+        }
+
+        .panel {
+            background: linear-gradient(180deg, var(--panel), var(--bg-rise));
+            border: 1px solid var(--panel-edge);
+            border-radius: 18px;
+            padding: 26px;
+        }
+
+        .panel+.panel {
+            margin-top: 18px;
+        }
+
+        .panel-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .panel-title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--ink);
+        }
+
+        .panel-meta {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11.5px;
+            color: var(--ink-faint);
+            text-align: right;
+        }
+
+        #graphSvg {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        .cable-line {
+            stroke: var(--reject);
+            stroke-width: 1.35;
+            fill: none;
+            opacity: 0.42;
+            transition: stroke 0.35s ease, stroke-width 0.35s ease, opacity 0.35s ease;
+        }
+
+        .cable-line.unharmed {
+            stroke: var(--safe);
+            stroke-width: 2.2;
+            opacity: 0.85;
+        }
+
+        .cable-line.current {
+            stroke: var(--signal);
+            stroke-width: 3.2;
+            opacity: 1;
+            stroke-dasharray: 6 4;
+            animation: march 0.5s linear infinite;
+        }
+
+        .cable-line.best {
+            stroke: var(--violet);
+            stroke-width: 3.2;
+            opacity: 1;
+        }
+
+        .cable-line.rejected {
+            stroke: var(--bad);
+            opacity: 0.24;
+        }
+
+        .cable-line.pruned {
+            opacity: 0.16;
+        }
+
+        @keyframes march {
+            to {
+                stroke-dashoffset: -10;
+            }
+        }
+
+        .edge-glow {
+            fill: none;
+            stroke: var(--signal);
+            stroke-width: 9;
+            opacity: 0;
+            filter: blur(3px);
+            pointer-events: none;
+        }
+
+        .edge-glow.pulse {
+            opacity: 0.55;
+            animation: fade-glow 0.7s ease-out forwards;
+        }
+
+        @keyframes fade-glow {
+            0% {
+                opacity: 0.75;
+            }
+
+            100% {
+                opacity: 0;
+            }
+        }
+
+        .city-halo {
+            fill: none;
+            stroke: var(--violet);
+            stroke-width: 1;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        .city-halo.lit {
+            opacity: 0.35;
+        }
+
+        .city-circle {
+            fill: var(--bg-rise);
+            stroke: var(--ink-faint);
+            stroke-width: 1.6;
+            transition: stroke 0.4s ease, fill 0.4s ease;
+        }
+
+        .city-circle.lit {
+            stroke: var(--violet);
+            fill: #1d1733;
+        }
+
+        .city-label {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12.5px;
+            font-weight: 600;
+            fill: var(--ink-dim);
+            text-anchor: middle;
+            dominant-baseline: central;
+            pointer-events: none;
+            transition: fill 0.4s ease;
+        }
+
+        .city-label.lit {
+            fill: var(--ink);
+        }
+
+        .cable-label {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 9.7px;
+            text-anchor: middle;
+            paint-order: stroke;
+            stroke: var(--bg-rise);
+            stroke-width: 6px;
+            fill: var(--ink-faint);
+            transition: fill 0.35s ease;
+        }
+
+        .cable-label.unharmed {
+            fill: var(--safe);
+            font-weight: 700;
+        }
+
+        .cable-label.current,
+        .cable-label.best {
+            fill: var(--signal);
+            font-weight: 700;
+        }
+
+        .legend {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-top: 22px;
+            padding-top: 18px;
+            border-top: 1px solid var(--hair);
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12.5px;
+            color: var(--ink-dim);
+        }
+
+        .legend-swatch {
+            width: 18px;
+            height: 2.5px;
+            border-radius: 2px;
+        }
+
+        .legend-swatch.dashed {
+            height: 0;
+            border-top: 2.5px dashed currentColor;
+            background: transparent !important;
+        }
+
+        .input-box {
+            width: 100%;
+            min-height: 235px;
+            resize: vertical;
+            border: 1px solid var(--hair);
+            border-radius: 12px;
+            background: var(--bg);
+            color: var(--ink);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12.5px;
+            line-height: 1.65;
+            padding: 15px;
+            outline: none;
+        }
+
+        .input-box:focus {
+            border-color: var(--violet-dim);
+            box-shadow: 0 0 0 2px rgba(167, 139, 250, 0.12);
+        }
+
+        .hint {
+            margin-top: 12px;
+            color: var(--ink-faint);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11.5px;
+            line-height: 1.7;
+        }
+
+        .stat-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 22px;
+        }
+
+        .stat-box {
+            background: var(--bg-rise);
+            border: 1px solid var(--hair);
+            border-radius: 12px;
+            padding: 14px 16px;
+        }
+
+        .stat-box-label {
+            font-size: 11.5px;
+            color: var(--ink-faint);
+            margin-bottom: 6px;
+        }
+
+        .stat-box-value {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 21px;
+            font-weight: 700;
+            color: var(--violet);
+            word-break: break-word;
+        }
+
+        .stat-box-value.small {
+            font-size: 17px;
+        }
+
+        .stat-box-value .of {
+            color: var(--ink-faint);
+            font-size: 14px;
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 18px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            flex: 1;
+            min-width: 110px;
+            font-family: 'Inter', sans-serif;
+            font-size: 13.5px;
+            font-weight: 600;
+            border: 1px solid var(--panel-edge);
+            background: var(--bg-rise);
+            color: var(--ink);
+            padding: 11px 14px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.18s ease;
+        }
+
+        button:hover:not(:disabled) {
+            border-color: var(--violet);
+            color: var(--violet);
+        }
+
+        button:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        button.primary {
+            background: linear-gradient(135deg, var(--violet), #7c5cd6);
+            border: none;
+            color: #150e2a;
+        }
+
+        button.primary:hover:not(:disabled) {
+            filter: brightness(1.12);
+            color: #150e2a;
+        }
+
+        button:focus-visible {
+            outline: 2px solid var(--signal);
+            outline-offset: 2px;
+        }
+
+        #logBox {
+            background: var(--bg);
+            border: 1px solid var(--hair);
+            border-radius: 12px;
+            padding: 16px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            line-height: 2;
+            color: var(--ink-faint);
+            height: 310px;
+            overflow-y: auto;
+            text-align: left;
+            white-space: pre-wrap;
+        }
+
+        #logBox::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        #logBox::-webkit-scrollbar-thumb {
+            background: var(--panel-edge);
+            border-radius: 6px;
+        }
+
+        #logBox .l-accept {
+            color: var(--violet);
+        }
+
+        #logBox .l-reject {
+            color: var(--bad);
+        }
+
+        #logBox .l-done {
+            color: var(--signal);
+        }
+
+        #logBox .l-info {
+            color: var(--ink-dim);
+        }
+
+        #logBox .l-output {
+            color: var(--ok);
+        }
+
+        #logBox .l-warn {
+            color: var(--warn);
+        }
+
+        #logBox .l-prune {
+            color: var(--bad);
+        }
+
+        footer {
+            text-align: center;
+            padding: 30px 0 50px;
+            color: var(--ink-faint);
+            font-size: 12px;
+            font-family: 'JetBrains Mono', monospace;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="topbar">
+        <div class="brand">IMPERIAL <b>TELECOM</b> NETWORK</div>
+        <div class="phase-pill">PHASE 04 / 04 — RECONSTRUCTION</div>
+    </div>
+
+    <div class="hero">
+        <div class="hero-eyebrow">Imperial Department of Communications</div>
+        <h1>Rebuilding the network under a <em>maintenance budget</em></h1>
+        <p class="hero-sub">
+            Phase 4 chooses a spanning tree with minimum construction cost, while the maintenance cost of newly-built
+            cables stays within budget. Unharmed cables are already available: their construction cost is zero, and
+            they do not consume the maintenance budget.
+        </p>
+    </div>
+
+    <div class="stage">
+        <div>
+            <div class="panel">
+                <div class="panel-head">
+                    <div class="panel-title">Reconstruction Map</div>
+                    <div class="panel-meta" id="graphMeta">—</div>
+                </div>
+
+                <svg id="graphSvg" viewBox="0 0 640 460" xmlns="http://www.w3.org/2000/svg"></svg>
+
+                <div class="legend">
+                    <div class="legend-item"><span class="legend-swatch"
+                            style="background:var(--reject)"></span>candidate cable</div>
+                    <div class="legend-item"><span class="legend-swatch" style="background:var(--safe)"></span>unharmed
+                        cable</div>
+                    <div class="legend-item"><span class="legend-swatch dashed"
+                            style="color:var(--signal)"></span>current branch</div>
+                    <div class="legend-item"><span class="legend-swatch" style="background:var(--violet)"></span>best
+                        tree</div>
+                    <div class="legend-item"><span class="legend-swatch" style="background:var(--bad)"></span>pruned /
+                        rejected</div>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-head">
+                    <div class="panel-title">Phase 4 Input</div>
+                    <div class="panel-meta">n e · cables · h · unharmed pairs · B</div>
+                </div>
+                <textarea id="inputBox" class="input-box" spellcheck="false"></textarea>
+                <div class="hint">
+                    Cable line format: <b>u v w m</b>, where <b>w</b> is construction cost and <b>m</b> is maintenance
+                    cost.
+                    Successful output has no <code>YES</code>: it prints construction cost, maintenance cost, number of
+                    edges, then selected edges.
+                </div>
+            </div>
+        </div>
+
+        <div class="panel">
+            <div class="panel-head">
+                <div class="panel-title">Branch and Bound Console</div>
+                <div class="panel-meta">constrained MST</div>
+            </div>
+
+            <div class="stat-grid">
+                <div class="stat-box">
+                    <div class="stat-box-label">Current construction</div>
+                    <div class="stat-box-value small" id="statCurConstruction">0</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-box-label">Current maintenance</div>
+                    <div class="stat-box-value small" id="statCurMaintenance">0</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-box-label">Edges chosen</div>
+                    <div class="stat-box-value" id="statEdgesChosen">0 <span class="of">/ 0</span></div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-box-label">Best construction</div>
+                    <div class="stat-box-value small" id="statBestConstruction">—</div>
+                </div>
+            </div>
+
+            <div class="controls">
+                <button class="primary" id="btnLoad">Load Input</button>
+                <button class="primary" id="btnStep">Next Event</button>
+                <button id="btnPlay">Auto Play</button>
+                <button id="btnReset">Reset</button>
+            </div>
+
+            <div id="logBox"></div>
+        </div>
+    </div>
+
+    <footer>FERDOWSI UNIVERSITY OF MASHHAD · ALGORITHM DESIGN · SPRING 1405</footer>
+
+    <script>
+        const sampleInput = `4 5
+1 2 4 2
+2 3 3 2
+3 4 4 1
+1 4 10 3
+1 3 6 4
+1
+1 2
+3`;
+
+        const MAX_EVENTS = 120000;
+        const MAX_RECURSIVE_CALLS = 220000;
+
+        class DSU {
+            constructor(n) {
+                this.parent = Array.from({ length: n + 1 }, (_, i) => i);
+                this.rank = new Array(n + 1).fill(0);
+            }
+            clone() {
+                const d = new DSU(0);
+                d.parent = this.parent.slice();
+                d.rank = this.rank.slice();
+                return d;
+            }
+            find(x) {
+                if (this.parent[x] !== x) this.parent[x] = this.find(this.parent[x]);
+                return this.parent[x];
+            }
+            union(x, y) {
+                let rx = this.find(x), ry = this.find(y);
+                if (rx === ry) return false;
+                if (this.rank[rx] < this.rank[ry]) [rx, ry] = [ry, rx];
+                this.parent[ry] = rx;
+                if (this.rank[rx] === this.rank[ry]) this.rank[rx]++;
+                return true;
+            }
+        }
+
+        function tokenizeInput(text) {
+            const cleaned = text
+                .split('\n')
+                .map(line => line.replace(/#.*/, '').replace(/\/\/.*$/, '').trim())
+                .filter(Boolean)
+                .join(' ');
+            return cleaned.length ? cleaned.split(/\s+/) : [];
+        }
+
+        function readInteger(tokens, ptr, name) {
+            if (ptr.value >= tokens.length) throw new Error(`Missing value for ${name}.`);
+            const raw = tokens[ptr.value++];
+            const value = Number(raw);
+            if (!Number.isFinite(value) || !Number.isInteger(value)) {
+                throw new Error(`${name} must be an integer, got '${raw}'.`);
+            }
+            return value;
+        }
+
+        function readBigInteger(tokens, ptr, name) {
+            if (ptr.value >= tokens.length) throw new Error(`Missing value for ${name}.`);
+            const raw = tokens[ptr.value++];
+            if (!/^-?\d+$/.test(raw)) {
+                throw new Error(`${name} must be an integer, got '${raw}'.`);
+            }
+            return BigInt(raw);
+        }
+
+        function pairKey(u, v) {
+            const a = Math.min(u, v), b = Math.max(u, v);
+            return `${a},${b}`;
+        }
+
+        function parsePhase4Input(text) {
+            const tokens = tokenizeInput(text);
+            const ptr = { value: 0 };
+            const n = readInteger(tokens, ptr, 'n');
+            const e = readInteger(tokens, ptr, 'e');
+            if (n < 1) throw new Error('n must be at least 1.');
+            if (e < 0) throw new Error('e cannot be negative.');
+
+            const cables = [];
+            const edgeIndex = new Map();
+            for (let i = 0; i < e; ++i) {
+                const u = readInteger(tokens, ptr, `u of cable ${i + 1}`);
+                const v = readInteger(tokens, ptr, `v of cable ${i + 1}`);
+                const w = readBigInteger(tokens, ptr, `construction cost of cable ${i + 1}`);
+                const mc = readBigInteger(tokens, ptr, `maintenance cost of cable ${i + 1}`);
+                if (u < 1 || u > n || v < 1 || v > n) throw new Error(`Cable ${i + 1} has an invalid city id.`);
+                if (u === v) throw new Error(`Cable ${i + 1} is a self-loop.`);
+                if (w < 0n) throw new Error(`Cable ${i + 1} has a negative construction cost.`);
+                if (mc < 0n) throw new Error(`Cable ${i + 1} has a negative maintenance cost.`);
+                const key = pairKey(u, v);
+                if (edgeIndex.has(key)) {
+                    throw new Error(`Duplicate direct cable between ${Math.min(u, v)} and ${Math.max(u, v)}. Phase 4 assumes no parallel direct cables.`);
+                }
+                edgeIndex.set(key, i);
+                cables.push({ u, v, wOriginal: w, w, mc, unharmed: false, idx: i });
+            }
+
+            const h = readInteger(tokens, ptr, 'h');
+            if (h < 0) throw new Error('h cannot be negative.');
+
+            const seenUnharmed = new Set();
+            for (let i = 0; i < h; ++i) {
+                const u = readInteger(tokens, ptr, `u of unharmed cable ${i + 1}`);
+                const v = readInteger(tokens, ptr, `v of unharmed cable ${i + 1}`);
+                if (u < 1 || u > n || v < 1 || v > n) throw new Error(`Unharmed cable ${i + 1} has an invalid city id.`);
+                if (u === v) throw new Error(`Unharmed cable ${i + 1} is a self-loop.`);
+                const key = pairKey(u, v);
+                if (!edgeIndex.has(key)) throw new Error(`Unharmed cable ${i + 1} does not exist in the cable list.`);
+                if (seenUnharmed.has(key)) throw new Error(`Unharmed cable ${i + 1} is repeated.`);
+                seenUnharmed.add(key);
+                const idx = edgeIndex.get(key);
+                cables[idx].w = 0n;
+                cables[idx].unharmed = true;
+            }
+
+            const B = readBigInteger(tokens, ptr, 'B');
+            if (B < 0n) throw new Error('B cannot be negative.');
+
+            if (ptr.value !== tokens.length) {
+                throw new Error(`Extra tokens after reading input: '${tokens.slice(ptr.value).join(' ')}'.`);
+            }
+
+            return { n, e, h, B, cables };
+        }
+
+        function generateCities(n) {
+            if (n === 1) return [{ id: 1, x: 320, y: 230 }];
+            const cx = 320, cy = 230;
+            const r = n <= 8 ? 168 : n <= 16 ? 178 : 186;
+            const result = [];
+            for (let i = 1; i <= n; ++i) {
+                const angle = 2 * Math.PI * (i - 1) / n - Math.PI / 2;
+                result.push({ id: i, x: cx + r * Math.cos(angle), y: cy + r * Math.sin(angle) });
+            }
+            return result;
+        }
+
+        function cableName(cable) {
+            return `(${cable.u}-${cable.v})`;
+        }
+
+        function currentMetrics(cables, choice) {
+            let construction = 0n;
+            let maintenance = 0n;
+            for (const idx of choice) {
+                construction += cables[idx].w;
+                if (!cables[idx].unharmed) maintenance += cables[idx].mc;
+            }
+            return { construction, maintenance };
+        }
+
+        function completionLowerBound(order, cables, fromPos, dsu, edgesNeeded) {
+            const copy = dsu.clone();
+            let extra = 0n;
+            let got = 0;
+            for (let pos = fromPos; pos < order.length && got < edgesNeeded; ++pos) {
+                const c = cables[order[pos]];
+                if (copy.union(c.u, c.v)) {
+                    extra += c.w;
+                    got++;
+                }
+            }
+            return { feasible: got === edgesNeeded, lb: extra };
+        }
+
+        function makeEvent(events, type, payload) {
+            if (events.length < MAX_EVENTS) events.push({ type, ...payload });
+        }
+
+        function solvePhase4Input(text) {
+            const parsed = parsePhase4Input(text);
+            const cities = generateCities(parsed.n);
+            const order = Array.from({ length: parsed.e }, (_, i) => i)
+                .sort((a, b) => {
+                    const ca = parsed.cables[a], cb = parsed.cables[b];
+                    if (ca.w !== cb.w) return ca.w < cb.w ? -1 : 1;
+                    return a - b;
+                });
+
+            let bestConstruction = null;
+            let bestMaintenance = 0n;
+            let bestChoice = [];
+            let foundSolution = false;
+            let calls = 0;
+            let stoppedByLimit = false;
+            const events = [];
+            const curChoice = [];
+
+            makeEvent(events, 'start', {
+                order: order.slice(),
+                choice: [],
+                bestChoice: [],
+                construction: 0n,
+                maintenance: 0n,
+                message: `Branching order: ${order.map(idx => cableName(parsed.cables[idx]) + ':w=' + parsed.cables[idx].w).join(', ')}`
+            });
+
+            function snapshot(pos, edgesChosen, construction, maintenance) {
+                return {
+                    pos,
+                    edgesChosen,
+                    construction,
+                    maintenance,
+                    choice: curChoice.slice(),
+                    bestChoice: bestChoice.slice(),
+                    bestConstruction,
+                    bestMaintenance,
+                    foundSolution
+                };
+            }
+
+            function branchAndBound(pos, dsu, edgesChosen, constructionSoFar, maintenanceSoFar) {
+                calls++;
+                if (calls > MAX_RECURSIVE_CALLS || events.length >= MAX_EVENTS) {
+                    stoppedByLimit = true;
+                    return;
+                }
+
+                makeEvent(events, 'node', {
+                    ...snapshot(pos, edgesChosen, constructionSoFar, maintenanceSoFar),
+                    message: `Node pos=${pos}, edges=${edgesChosen}/${parsed.n - 1}, construction=${constructionSoFar}, maintenance=${maintenanceSoFar}/${parsed.B}`
+                });
+
+                if (foundSolution && constructionSoFar >= bestConstruction) {
+                    makeEvent(events, 'pruneCost', {
+                        ...snapshot(pos, edgesChosen, constructionSoFar, maintenanceSoFar),
+                        message: `Prune: construction ${constructionSoFar} >= best ${bestConstruction}.`
+                    });
+                    return;
+                }
+
+                if (edgesChosen === parsed.n - 1) {
+                    if (maintenanceSoFar <= parsed.B) {
+                        if (!foundSolution || constructionSoFar < bestConstruction) {
+                            foundSolution = true;
+                            bestConstruction = constructionSoFar;
+                            bestMaintenance = maintenanceSoFar;
+                            bestChoice = curChoice.slice();
+                            makeEvent(events, 'solution', {
+                                ...snapshot(pos, edgesChosen, constructionSoFar, maintenanceSoFar),
+                                message: `New best spanning tree: construction=${bestConstruction}, maintenance=${bestMaintenance}.`
+                            });
+                        } else {
+                            makeEvent(events, 'solutionIgnored', {
+                                ...snapshot(pos, edgesChosen, constructionSoFar, maintenanceSoFar),
+                                message: `Complete tree found, but it does not improve best=${bestConstruction}.`
+                            });
+                        }
+                    }
+                    return;
+                }
+
+                if (pos === order.length) {
+                    makeEvent(events, 'deadEnd', {
+                        ...snapshot(pos, edgesChosen, constructionSoFar, maintenanceSoFar),
+                        message: 'Dead end: no more cables to decide.'
+                    });
+                    return;
+                }
+
+                const need = parsed.n - 1 - edgesChosen;
+                const bound = completionLowerBound(order, parsed.cables, pos, dsu, need);
+                if (!bound.feasible) {
+                    makeEvent(events, 'pruneInfeasible', {
+                        ...snapshot(pos, edgesChosen, constructionSoFar, maintenanceSoFar),
+                        lb: bound.lb,
+                        message: 'Prune: even ignoring the budget, remaining cables cannot complete a spanning tree.'
+                    });
+                    return;
+                }
+
+                if (foundSolution && constructionSoFar + bound.lb >= bestConstruction) {
+                    makeEvent(events, 'pruneLB', {
+                        ...snapshot(pos, edgesChosen, constructionSoFar, maintenanceSoFar),
+                        lb: bound.lb,
+                        message: `Prune by lower bound: ${constructionSoFar} + ${bound.lb} >= best ${bestConstruction}.`
+                    });
+                    return;
+                }
+
+                const idx = order[pos];
+                const c = parsed.cables[idx];
+
+                const includeDsu = dsu.clone();
+                if (includeDsu.union(c.u, c.v)) {
+                    const newMaintenance = c.unharmed ? maintenanceSoFar : maintenanceSoFar + c.mc;
+                    makeEvent(events, 'tryInclude', {
+                        ...snapshot(pos, edgesChosen, constructionSoFar, maintenanceSoFar),
+                        cableIdx: idx,
+                        message: `Try include ${cableName(c)}: construction +${c.w}, maintenance ${c.unharmed ? '+0 (unharmed)' : '+' + c.mc}.`
+                    });
+
+                    if (newMaintenance <= parsed.B) {
+                        curChoice.push(idx);
+                        branchAndBound(pos + 1, includeDsu, edgesChosen + 1, constructionSoFar + c.w, newMaintenance);
+                        curChoice.pop();
+                    } else {
+                        makeEvent(events, 'skipBudget', {
+                            ...snapshot(pos, edgesChosen, constructionSoFar, maintenanceSoFar),
+                            cableIdx: idx,
+                            message: `Skip include ${cableName(c)}: maintenance would become ${newMaintenance} > budget ${parsed.B}.`
+                        });
+                    }
+                } else {
+                    makeEvent(events, 'skipCycle', {
+                        ...snapshot(pos, edgesChosen, constructionSoFar, maintenanceSoFar),
+                        cableIdx: idx,
+                        message: `Skip include ${cableName(c)}: it would create a cycle.`
+                    });
+                }
+
+                makeEvent(events, 'tryExclude', {
+                    ...snapshot(pos, edgesChosen, constructionSoFar, maintenanceSoFar),
+                    cableIdx: idx,
+                    message: `Exclude ${cableName(c)} and continue.`
+                });
+                branchAndBound(pos + 1, dsu, edgesChosen, constructionSoFar, maintenanceSoFar);
+            }
+
+            const initialDsu = new DSU(parsed.n);
+            branchAndBound(0, initialDsu, 0, 0n, 0n);
+
+            makeEvent(events, 'finish', {
+                choice: bestChoice.slice(),
+                bestChoice: bestChoice.slice(),
+                bestConstruction,
+                bestMaintenance,
+                construction: bestConstruction ?? 0n,
+                maintenance: bestMaintenance,
+                edgesChosen: bestChoice.length,
+                foundSolution,
+                stoppedByLimit,
+                message: stoppedByLimit
+                    ? 'Stopped early because the visualization event limit was reached.'
+                    : foundSolution
+                        ? `Finished. Optimal construction=${bestConstruction}, maintenance=${bestMaintenance}.`
+                        : 'Finished. No feasible spanning tree satisfies the maintenance budget.'
+            });
+
+            return {
+                ...parsed,
+                cities,
+                order,
+                events,
+                foundSolution,
+                bestConstruction,
+                bestMaintenance,
+                bestChoice,
+                stoppedByLimit,
+                calls
+            };
+        }
+
+        let state = null;
+        let eventPos = 0;
+        let playing = false;
+        let playInterval = null;
+
+        function byId(id) { return document.getElementById(id); }
+
+        function setButtons({ loaded, canStep }) {
+            byId('btnStep').disabled = !loaded || !canStep;
+            byId('btnPlay').disabled = !loaded || !canStep;
+            byId('btnReset').disabled = !loaded;
+        }
+
+        function log(msg, cls = '') {
+            const box = byId('logBox');
+            const line = document.createElement('div');
+            if (cls) line.className = cls;
+            line.textContent = msg;
+            box.appendChild(line);
+            box.scrollTop = box.scrollHeight;
+        }
+
+        function clearLog() { byId('logBox').innerHTML = ''; }
+
+        function cityById(id) { return state.cities.find(c => c.id === id); }
+        function cablePathId(idx) { return `cable-${idx}`; }
+
+        function quadraticPoint(p0, p1, p2, t) {
+            const a = (1 - t) * (1 - t);
+            const b = 2 * (1 - t) * t;
+            const c = t * t;
+            return {
+                x: a * p0.x + b * p1.x + c * p2.x,
+                y: a * p0.y + b * p1.y + c * p2.y
+            };
+        }
+
+        function cablePathAndLabel(edge) {
+            const a = cityById(edge.u), b = cityById(edge.v);
+            const dx = b.x - a.x, dy = b.y - a.y;
+            const len = Math.hypot(dx, dy) || 1;
+            const nx = -dy / len, ny = dx / len;
+            const key = Math.min(edge.u, edge.v) * 1009 + Math.max(edge.u, edge.v) * 917 + edge.idx * 41;
+            const sign = key % 2 === 0 ? 1 : -1;
+            const offset = sign * (18 + (edge.idx % 5) * 9);
+            const ctrl = { x: (a.x + b.x) / 2 + nx * offset, y: (a.y + b.y) / 2 + ny * offset };
+            const label = quadraticPoint(a, ctrl, b, 0.5);
+            return { d: `M ${a.x} ${a.y} Q ${ctrl.x} ${ctrl.y} ${b.x} ${b.y}`, label };
+        }
+
+        function addSvgEl(tag, attrs) {
+            const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+            for (const [key, value] of Object.entries(attrs)) el.setAttribute(key, value);
+            byId('graphSvg').appendChild(el);
+            return el;
+        }
+
+        function drawGraph() {
+            const svg = byId('graphSvg');
+            svg.innerHTML = '';
+            if (!state) return;
+
+            for (const cable of state.cables) {
+                const pathInfo = cablePathAndLabel(cable);
+                addSvgEl('path', {
+                    d: pathInfo.d,
+                    class: 'edge-glow',
+                    id: cablePathId(cable.idx) + '-glow'
+                });
+                const classes = ['cable-line'];
+                if (cable.unharmed) classes.push('unharmed');
+                addSvgEl('path', {
+                    d: pathInfo.d,
+                    class: classes.join(' '),
+                    id: cablePathId(cable.idx)
+                });
+                const label = cable.unharmed
+                    ? `safe w=0 m=0`
+                    : `w=${cable.w} m=${cable.mc}`;
+                const textClasses = ['cable-label'];
+                if (cable.unharmed) textClasses.push('unharmed');
+                addSvgEl('text', {
+                    x: pathInfo.label.x,
+                    y: pathInfo.label.y - 6,
+                    class: textClasses.join(' '),
+                    id: cablePathId(cable.idx) + '-label'
+                }).textContent = label;
+            }
+
+            for (const c of state.cities) {
+                addSvgEl('circle', { cx: c.x, cy: c.y, r: 17, class: 'city-halo', id: 'halo-' + c.id });
+                addSvgEl('circle', { cx: c.x, cy: c.y, r: 20, class: 'city-circle', id: 'city-' + c.id });
+                addSvgEl('text', { x: c.x, y: c.y, class: 'city-label', id: 'label-' + c.id }).textContent = c.id;
+            }
+        }
+
+        function litCity(id) {
+            const city = byId('city-' + id), halo = byId('halo-' + id), label = byId('label-' + id);
+            if (city) city.classList.add('lit');
+            if (halo) halo.classList.add('lit');
+            if (label) label.classList.add('lit');
+        }
+
+        function clearVisualClasses() {
+            document.querySelectorAll('.cable-line').forEach(el => {
+                el.classList.remove('current', 'best', 'rejected', 'pruned');
+            });
+            document.querySelectorAll('.cable-label').forEach(el => el.classList.remove('current', 'best'));
+        }
+
+        function applyChoice(choice, bestChoice, pulseIdx = null, rejectedIdx = null, pruned = false) {
+            if (!state) return;
+            clearVisualClasses();
+
+            for (const idx of bestChoice || []) {
+                const el = byId(cablePathId(idx));
+                const label = byId(cablePathId(idx) + '-label');
+                if (el) el.classList.add('best');
+                if (label) label.classList.add('best');
+            }
+
+            for (const idx of choice || []) {
+                const el = byId(cablePathId(idx));
+                const label = byId(cablePathId(idx) + '-label');
+                const cable = state.cables[idx];
+                if (el) el.classList.add('current');
+                if (label) label.classList.add('current');
+                if (cable) {
+                    litCity(cable.u);
+                    litCity(cable.v);
+                }
+            }
+
+            if (rejectedIdx !== null && rejectedIdx !== undefined) {
+                const el = byId(cablePathId(rejectedIdx));
+                if (el) el.classList.add(pruned ? 'pruned' : 'rejected');
+            }
+
+            if (pulseIdx !== null && pulseIdx !== undefined) {
+                const glow = byId(cablePathId(pulseIdx) + '-glow');
+                if (glow) {
+                    glow.classList.remove('pulse');
+                    void glow.offsetWidth;
+                    glow.classList.add('pulse');
+                }
+            }
+        }
+
+        function updateStatsFromEvent(ev = null) {
+            if (!state) {
+                byId('statCurConstruction').textContent = '0';
+                byId('statCurMaintenance').textContent = '0';
+                byId('statEdgesChosen').innerHTML = '0 <span class="of">/ 0</span>';
+                byId('statBestConstruction').textContent = '—';
+                byId('graphMeta').textContent = '—';
+                return;
+            }
+            const choice = ev && ev.choice ? ev.choice : [];
+            const metrics = ev ? { construction: ev.construction ?? 0n, maintenance: ev.maintenance ?? 0n } : currentMetrics(state.cables, choice);
+            const best = ev && ev.bestConstruction !== undefined ? ev.bestConstruction : state.bestConstruction;
+            byId('statCurConstruction').textContent = String(metrics.construction);
+            byId('statCurMaintenance').textContent = String(metrics.maintenance) + ' / ' + String(state.B);
+            byId('statEdgesChosen').innerHTML = choice.length + ' <span class="of">/ ' + (state.n - 1) + '</span>';
+            byId('statBestConstruction').textContent = best === null ? '—' : String(best);
+            byId('graphMeta').textContent = `${state.n} cities / ${state.cables.length} cables / ${state.h} unharmed`;
+        }
+
+        function resetVisuals() {
+            if (!state) return;
+            eventPos = 0;
+            drawGraph();
+            clearLog();
+            updateStatsFromEvent(null);
+            log(`Loaded instance: n=${state.n}, e=${state.e}, h=${state.h}, B=${state.B}.`, 'l-info');
+            if (state.stoppedByLimit) {
+                log('Warning: event limit was reached; this visualizer is intended for small/medium instances.', 'l-warn');
+            }
+            log('Ready. Branch and Bound will minimize construction cost under the maintenance budget.', 'l-info');
+            setButtons({ loaded: true, canStep: state.events.length > 0 });
+        }
+
+        function outputText() {
+            if (!state.foundSolution) return 'NO';
+            const lines = [String(state.bestConstruction), String(state.bestMaintenance), String(state.bestChoice.length)];
+            for (const idx of state.bestChoice) {
+                const c = state.cables[idx];
+                lines.push(`${c.u} ${c.v}`);
+            }
+            return lines.join('\n');
+        }
+
+        function eventClass(type) {
+            if (type === 'solution' || type === 'finish') return 'l-done';
+            if (type.startsWith('prune')) return 'l-prune';
+            if (type === 'skipBudget' || type === 'skipCycle' || type === 'deadEnd') return 'l-reject';
+            if (type === 'tryInclude') return 'l-accept';
+            if (type === 'tryExclude') return 'l-info';
+            return 'l-info';
+        }
+
+        function doStep() {
+            if (!state || eventPos >= state.events.length) {
+                setButtons({ loaded: !!state, canStep: false });
+                stopAutoPlay();
+                return;
+            }
+
+            const ev = state.events[eventPos++];
+            const rejectedIdx = ev.type === 'skipBudget' || ev.type === 'skipCycle' ? ev.cableIdx : null;
+            const prunedIdx = ev.type.startsWith('prune') ? ev.cableIdx : null;
+            const pulseIdx = ev.type === 'tryInclude' || ev.type === 'solution' ? ev.cableIdx : null;
+            applyChoice(ev.choice || [], ev.bestChoice || [], pulseIdx, rejectedIdx ?? prunedIdx, ev.type.startsWith('prune'));
+            updateStatsFromEvent(ev);
+            log(ev.message || ev.type, eventClass(ev.type));
+
+            if (ev.type === 'finish') {
+                log(outputText(), state.foundSolution ? 'l-output' : 'l-reject');
+                setButtons({ loaded: true, canStep: false });
+                stopAutoPlay();
+                return;
+            }
+            setButtons({ loaded: true, canStep: eventPos < state.events.length });
+        }
+
+        function stopAutoPlay() {
+            playing = false;
+            clearInterval(playInterval);
+            const btn = byId('btnPlay');
+            if (btn) btn.textContent = 'Auto Play';
+        }
+
+        function loadInputFromBox() {
+            stopAutoPlay();
+            clearLog();
+            try {
+                state = solvePhase4Input(byId('inputBox').value);
+                resetVisuals();
+            } catch (err) {
+                state = null;
+                byId('graphSvg').innerHTML = '';
+                updateStatsFromEvent(null);
+                log('Input error: ' + err.message, 'l-reject');
+                setButtons({ loaded: false, canStep: false });
+            }
+        }
+
+        function initUI() {
+            byId('inputBox').value = sampleInput;
+            byId('btnLoad').addEventListener('click', loadInputFromBox);
+            byId('btnStep').addEventListener('click', doStep);
+            byId('btnReset').addEventListener('click', () => {
+                stopAutoPlay();
+                if (state) resetVisuals();
+            });
+            byId('btnPlay').addEventListener('click', (ev) => {
+                if (!state) return;
+                playing = !playing;
+                if (playing) {
+                    ev.target.textContent = 'Pause';
+                    playInterval = setInterval(() => {
+                        if (!state || eventPos >= state.events.length) {
+                            stopAutoPlay();
+                            return;
+                        }
+                        doStep();
+                    }, 950);
+                } else {
+                    stopAutoPlay();
+                }
+            });
+            loadInputFromBox();
+        }
+
+        if (typeof document !== 'undefined') {
+            document.addEventListener('DOMContentLoaded', initUI);
+        }
+    </script>
+</body>
+
+</html>
